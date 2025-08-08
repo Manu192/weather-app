@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather API</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
+        crossorigin="anonymous" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
+        crossorigin="anonymous"></script>
+
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    
+    <style>
+  body {
+    background-image: url('https://media.istockphoto.com/id/1433281166/photo/3d-render-of-neon-and-light-glowing-on-dark-scene-cyber-punk-night-city-concept-night-life.jpg?b=1&s=612x612&w=0&k=20&c=0tn0liQhn3k9bnZkWlOTHvXtJfmVLwQt8Snmw17oKJI=');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  .weather-card {
+    width: 400px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(12px);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .card-head h2 {
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 5px;
+    overflow: hidden;
+    backdrop-filter: blur(5px);
+  }
+
+  .search-box input {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: #fff;
+    outline: none;
+  }
+
+  .search-box button {
+    background: transparent;
+    border: none;
+    color: #fff;
+    padding: 10px 15px;
+  }
+
+  .search-box i {
+    padding: 0 10px;
+    color: #fff;
+  }
+
+  #weatherDisplay h4 {
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin-top: 20px;
+  }
+
+  #weatherDisplay p {
+    margin: 8px 0;
+    font-size: 1.1rem;
+  }
+</style>
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+        <div class="card weather-card p-4 rounded shadow-lg text-center text-white">
+            <div class="card-head mb-3">
+                <h2>🌤️ Weather App</h2>
+            </div>
+
+            <div class="search-box mb-3">
+                <i class="fa-solid fa-location-dot"></i>
+                <input type="text" placeholder="Enter your city" id="cityinput" class="form-control" />
+                <button class="btn btn-light" id="searchBtn" type="button"><i
+                        class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+
+            <!-- Weather display goes here -->
+            <div id="weatherDisplay">
+
+            </div>
+        </div>
+    </div>
+
+</body>
+<script>
+    const search_btn = document.getElementById('searchBtn');
+    const city_input = document.getElementById('cityinput');
+    const display_data = document.getElementById('weatherDisplay');
+
+
+    // set the API_KEY
+
+    const API_KEY = '0f35d184fbfca50119a8c10082e87999';
+
+    search_btn.addEventListener('click', () => {
+        const city = city_input.value.trim();
+        if (city === " ") {
+            display_data.innerHTML = `<p class="text-warning">Please enter the city name</p>`
+            return;
+        }
+        getWeather(city)
+    })
+
+    async function getWeather(city) {
+        try {
+            const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`
+            const response = await fetch(url)
+            response.json().then((data) => {
+                console.log(data);
+
+                if (response.status >= 200 || response.status < 300) {
+                    displayweatherdata(data);
+                }
+                else {
+                    display_data.innerHTML = `<p class="text-danger">${data.message}</p>`
+
+                }
+            })
+        }
+        catch (error) {
+            console.log('error', error);
+            display_data.innerHTML = `<p class="text-danger">Failed to  fetch weather data}</p>`
+
+
+
+        }
+    }
+
+    function displayweatherdata(data) {
+  const { name, main, weather, wind } = data;
+
+  display_data.innerHTML = `
+    <div class="text-center">
+      <h4 class="mb-3"><i class="fa-solid fa-location-dot"></i> ${name.toUpperCase()}</h4>
+      <img src="https://openweathermap.org/img/wn/${weather[0].icon}@2x.png" alt="${weather[0].description}" class="mb-2" />
+      <h1 class="fw-bold mb-1">${Math.round(main.temp)}°C</h1>
+      <p class="lead mb-3">${weather[0].description}</p>
+
+      <div class="d-flex justify-content-around mt-4">
+        <div>
+          <i class="fa-solid fa-water fa-lg"></i>
+          <p class="mb-0">${main.humidity}%</p>
+          <small>Humidity</small>
+        </div>
+        <div>
+          <i class="fa-solid fa-wind fa-lg"></i>
+          <p class="mb-0">${wind.speed} m/s</p>
+          <small>Wind Speed</small>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+</script>
+
+</html>
